@@ -40,11 +40,24 @@
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
 
         /* Camera Preview Vandiep */
-        #camera-preview {
+        /* #camera-preview {
             position: absolute; top: 15px; right: 15px;
             width: 120px; height: 90px;
             border: 2px solid rgba(255,0,0,0.5); 
             transform: scaleX(-1); opacity: 0.6; border-radius: 8px;
+        } */
+        #camera-preview {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+
+            width: 260px;      /* tăng lên */
+            height: 195px;     /* giữ tỉ lệ 4:3 */
+            border: 2px solid rgba(255,0,0,0.5);
+            transform: scaleX(-1);
+            opacity: 0.8;
+            border-radius: 12px;
+            z-index: 200;
         }
         
         /* Vandiep */
@@ -70,7 +83,7 @@
     <div id="ui-layer">
         <!-- Vandiep -->
         <div class="guide">
-            🖐 <b>Open:</b> Explode &nbsp;|&nbsp; 🫶 <b>Heart:</b> Love &nbsp;|&nbsp; ✊ <b>Fist:</b> Tree
+            🖐 <b>Open:</b> Explode &nbsp;|&nbsp; <b>Heart:</b> Love &nbsp;|&nbsp; ✊ <b>Fist:</b> Tree
         </div>
         <button id="btnStart" onclick="startSystem()">START MAGIC</button>
     </div>
@@ -325,19 +338,65 @@
             scene.add(starMesh);
 
             // I LOVE YOU TEXT Vandiep
+            // const loveCanvas = document.createElement('canvas');
+            // loveCanvas.width = 1024; loveCanvas.height = 256;
+            // const lCtx = loveCanvas.getContext('2d');
+            // lCtx.font = 'bold 120px "Segoe UI", sans-serif';
+            // lCtx.fillStyle = '#FF69B4'; lCtx.textAlign = 'center';
+            // lCtx.shadowColor = "#FF1493"; lCtx.shadowBlur = 40; 
+            // lCtx.fillText("Pé iu siu cấp dễ thưn", 512, 130);
+            // const loveTex = new THREE.CanvasTexture(loveCanvas);
+            // const loveMat = new THREE.MeshBasicMaterial({ map: loveTex, transparent: true, blending: THREE.AdditiveBlending });
+            // loveMesh = new THREE.Mesh(new THREE.PlaneGeometry(70, 18), loveMat);
+            // loveMesh.position.set(0, 0, 20);
+            // loveMesh.visible = false;
+            // scene.add(loveMesh);
             const loveCanvas = document.createElement('canvas');
-            loveCanvas.width = 1024; loveCanvas.height = 256;
+            loveCanvas.width = 1024;
+            loveCanvas.height = 256;
+
             const lCtx = loveCanvas.getContext('2d');
-            lCtx.font = 'bold 120px "Segoe UI", sans-serif';
-            lCtx.fillStyle = '#FF69B4'; lCtx.textAlign = 'center';
-            lCtx.shadowColor = "#FF1493"; lCtx.shadowBlur = 40; 
-            lCtx.fillText("MÔ CHI ĐÁNG IU", 512, 130);
+            lCtx.clearRect(0, 0, 1024, 256);
+
+            // FONT: cổ điển – hợp Noel
+            lCtx.font = 'italic bold 110px "Times New Roman", serif';
+            lCtx.textAlign = 'center';
+            lCtx.textBaseline = 'middle';
+
+            // GRADIENT vàng ánh kim
+            const goldGradient = lCtx.createLinearGradient(0, 0, 1024, 0);
+            goldGradient.addColorStop(0, '#FFF8DC');
+            goldGradient.addColorStop(0.5, '#FFD700');
+            goldGradient.addColorStop(1, '#FFF8DC');
+
+            lCtx.fillStyle = goldGradient;
+
+            // GLOW vàng ấm
+            lCtx.shadowColor = 'rgba(255, 215, 0, 0.9)';
+            lCtx.shadowBlur = 35;
+
+            lCtx.fillText("Pé iu siu cấp dễ thưn", 512, 128);
+
+            // THREE.JS
             const loveTex = new THREE.CanvasTexture(loveCanvas);
-            const loveMat = new THREE.MeshBasicMaterial({ map: loveTex, transparent: true, blending: THREE.AdditiveBlending });
-            loveMesh = new THREE.Mesh(new THREE.PlaneGeometry(70, 18), loveMat);
+            loveTex.needsUpdate = true;
+
+            const loveMat = new THREE.MeshBasicMaterial({
+                map: loveTex,
+                transparent: true,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+
+            loveMesh = new THREE.Mesh(
+                new THREE.PlaneGeometry(70, 18),
+                loveMat
+            );
+
             loveMesh.position.set(0, 0, 20);
             loveMesh.visible = false;
             scene.add(loveMesh);
+
         }
 
         function updateParticleGroup(group, type, targetState, speed, handRotY, time) {
@@ -498,7 +557,12 @@
             hands.setOptions({ maxNumHands: 2, modelComplexity: 1, minDetectionConfidence: 0.5, minTrackingConfidence: 0.5 });
 
             hands.onResults(results => {
-                ctx.clearRect(0,0,100,75); ctx.drawImage(results.image, 0, 0, 100, 75);
+                canvas.width  = canvas.clientWidth;
+                canvas.height = canvas.clientHeight;
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(results.image, 0, 0, canvas.width, canvas.height);
+                // ctx.clearRect(0,0,100,75); ctx.drawImage(results.image, 0, 0, 100, 75);
 
                 // --- Hand Logic  ---
                 if (results.multiHandLandmarks.length === 2) {
